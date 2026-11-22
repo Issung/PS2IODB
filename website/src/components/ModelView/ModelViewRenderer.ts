@@ -92,7 +92,19 @@ export class ModelViewRenderer {
 
     private timelines: Timeline[] = [];
 
+    /** Scale applied to the pivot so the icon's largest dimension equals `normalisedIconSize`. */
+    private iconScale: number = 1;
+
     static readonly secondsPerAnimationFrame = 0.15;
+
+    /** World-space size of the icon's largest dimension (across all animation frames) after scaling. */
+    static readonly normalisedIconSize = 1;
+
+    /**
+     * World-space length of the vertex normal lines. Relative to `normalisedIconSize`, this keeps them about as long
+     * as they were before icons were normalised, when a typical icon was ~4.5 units across.
+     */
+    static readonly vertexNormalHelperSize = 0.025;
 
     constructor() {
         console.log(`ModelRendererImpl constructor.`);
@@ -271,14 +283,15 @@ export class ModelViewRenderer {
         // We can't put blob URLs in the MTL file because MTLLoader's path resolution breaks them
         this.pendingTextureBlobUrl = textureUrl;
 
-        // Load model from content
-        const loadingManager = new THREE.LoadingManager(() => this.assetLoadComplete(resetCamera));
-        this.loadModelFromContent(loadingManager, assets.objContent, assets.mtlBlobUrl);
-
-        // Load animation if available
+        // Load animation if available. Done before loading the model because assetLoadComplete
+        // needs the animation frames to calculate the icon's full bounds.
         if (assets.animContent) {
             this.setAnimationData(assets.animContent);
         }
+
+        // Load model from content
+        const loadingManager = new THREE.LoadingManager(() => this.assetLoadComplete(resetCamera));
+        this.loadModelFromContent(loadingManager, assets.objContent, assets.mtlBlobUrl);
 
         // Store texture info for callback
         this.relativeMtlTextureUrl = assets.textureFilename;
@@ -423,11 +436,29 @@ export class ModelViewRenderer {
         const shadowSize = gridSize * 1.5; // Make shadow slightly larger than grid
         this.shadowMesh?.scale.set(shadowSize, shadowSize, 1);
         this.shadowMesh?.position.setY(-size.y / 2 + 0.001); // Slightly above grid to avoid z-fighting
+    }
 
-        if (this.mesh) {
-            this.vertexNormalHelper = new VertexNormalsHelper(this.mesh, 0.1);
-            this.scene.add(this.vertexNormalHelper);
+    /**
+     * Calculate the icon's bounds in its local space, covering every animation frame/shape as well as the mesh.
+     * The OBJ only holds the first animation frame, which can be far smaller than, and offset from, the rest
+     * of the animation (e.g. Kinetica's first frame is ~1/10th the size of the full animation).
+     */
+    private calculateIconBounds(icon: THREE.Group): THREE.Box3 {
+        const box = new THREE.Box3().setFromObject(icon);
+
+        if (this.animData) {
+            const point = new THREE.Vector3();
+            for (const frame of this.animData.frames) {
+                const vertexData = frame.vertexData;
+                for (let i = 0; i + 2 < vertexData.length; i += 3) {
+                    // Same axis flip that animateV1/animateV2 apply.
+                    // V2/V3 blend shapes with normalised weights, so blended positions stay within this box too.
+                    box.expandByPoint(point.set(-vertexData[i], -vertexData[i + 1], vertexData[i + 2]));
+                }
+            }
         }
+
+        return box;
     }
 
     // Ran when either obj or texture loading is complete.
@@ -453,19 +484,35 @@ export class ModelViewRenderer {
                 this.pendingTextureBlobUrl = undefined;
             }
 
-            // Calculate bounding box and "center" of icon.
-            let boundingBox = new THREE.Box3().setFromObject(this.icon)
-            let center = new THREE.Vector3();
-            boundingBox.getCenter(center);  // Weird library design, rather than use the return value, copies the result into the parameter.
+            // Calculate bounding box (including all animation frames) and "center" of icon.
+            const boundingBox = this.calculateIconBounds(this.icon);
+            const center = boundingBox.getCenter(new THREE.Vector3());
+
+            // Scale every icon to the same size so the camera, grid, shadow and helpers fit regardless of the
+            // game's own scale. When switching states keep the existing scale, so states that differ in size
+            // (e.g. a shrunken delete state) still show that difference.
+            if (reposition) {
+                const size = boundingBox.getSize(new THREE.Vector3());
+                const maxDimension = Math.max(size.x, size.y, size.z);
+                this.iconScale = maxDimension > 0 ? ModelViewRenderer.normalisedIconSize / maxDimension : 1;
+            }
 
             // Place icon on pivot at center so rotation feels natural.
             this.pivot = new THREE.Group();
-            this.icon.position.sub(center);
+            this.icon.position.copy(center).negate();
+            this.pivot.scale.setScalar(this.iconScale);
             this.pivot.add(this.icon);
             this.scene.add(this.pivot);
+            this.pivot.updateMatrixWorld(true);
 
             if (reposition) {
-                this.reposition(boundingBox);
+                // Bounds in world space, i.e. centred and scaled.
+                this.reposition(boundingBox.clone().applyMatrix4(this.icon.matrixWorld));
+            }
+
+            if (this.mesh) {
+                this.vertexNormalHelper = new VertexNormalsHelper(this.mesh, ModelViewRenderer.vertexNormalHelperSize);
+                this.scene.add(this.vertexNormalHelper);
             }
 
             // Fire callback now that geometry is loaded and we have vertex/triangle counts
