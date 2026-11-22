@@ -1369,7 +1369,7 @@ export const Titles: Title[] = [
     new Game(`EyeToy Play: Astro Zoo`, `eyetoyplayastrozoo`, 1, Contributors.Billytheman77, 3),
     new Game(`EyeToy Play: Hero`),
     new Game(`EyeToy Play: PomPom Party`),
-    new Game(`EyeToy Play: Sports`),
+    new Game(`EyeToy Play: Sports`, `eyetoyplaysports`, 1, Contributors.Kickety),
     new Game(`F: Fanatic`, g => [
         new Icon(g, `Karen`, `ffanatic-karen`, 1, Contributors.Cajas),
         new Icon(g, `Unknown number of other variants...`),
@@ -2507,7 +2507,7 @@ export const Titles: Title[] = [
     new Game(`Kimi ga Nozomu Eien: Rumbling Hearts`, `kiminozo`, 1, Contributors.Cajas),
     new Game(`KimiKiss`, `kimikiss`, 1, Contributors.Rikineko),
     new Game(`KimiStar: Kimi to Study`, `kimistar`, 1, Contributors.Cajas),
-    new Game(`Kinetica`, `kinetica`, 1, Contributors.Jtduckman, 1),
+    new Game(`Kinetica`, `kinetica`, 1, [Contributors.Jtduckman, Contributors.Kickety], 3),
     new Game(`King Arthur`, `kingarthur`, 1, Contributors.Cajas),
     new Game(`King of Clubs`, `kingofclubs`, 1, Contributors.Billytheman77),
     new Game(`King of Colosseum II`, `kingofcolosseumii`, 1, Contributors.Cajas, null),
