@@ -69,6 +69,7 @@ export class Contributors {
     public static Lumanare = new Contributor('Lumanare');
     public static RGNK = new Contributor('RGNK');
     public static Retrorulz = new Contributor('Retrorulz');
+    public static FigureFarter = new Contributor('FigureFarter');
 }
 
 export const ContributorCount = Object.values(Contributors).length;

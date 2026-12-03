@@ -2266,7 +2266,11 @@ export const Titles: Title[] = [
     new Game(`Jikkyou Jitsumei Keiba Dream Classic 2001 Autumn`),
     new Game(`Jikkyou Jitsumei Keiba Dream Classic 2001 Spring`),
     new Game(`Jikkyou Powerful Major League`, `jikkyoupowerfulmajorleague`, 1, Contributors.Everdred),
-    new Game(`Jikkyou Powerful Major League 2009`, `jikkyoupowerfulmajorleague2009`, 1 ,Contributors.Everdred),
+    new Game(`Jikkyou Powerful Major League 2009`, g => [
+        new Icon(g, `Main Game Save Data`, `jikkyoupowerfulmajorleague2009`, 1, Contributors.Everdred),
+        new Icon(g, `Major Life Save Data`, `jikkyoupowerfulmajorleague2009-majorlifesavedata`, 1, Contributors.FigureFarter),
+        new Icon(g, `Season Save Data`, `jikkyoupowerfulmajorleague2009-seasonsavedata`, 1, Contributors.FigureFarter),
+    ]),
     new Game(`Jikkyou Powerful Pro Yakyuu 10`, `jikkyoupowerfulproyakyuu10`, 1, Contributors.Cajas),
     new Game(`Jikkyou Powerful Pro Yakyuu 10 Chou Ketteiban: 2003 Memorial`, `jikkyoupowerfulproyakyuu10chouketteiban2003memorial`, 1, Contributors.Everdred),
     new Game(`Jikkyou Powerful Pro Yakyuu 11`, `jikkyoupowerfulproyakyuu11`, 1, Contributors.Cajas),
