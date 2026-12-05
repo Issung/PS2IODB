@@ -128,6 +128,7 @@
         margin-bottom: 25px;
     }
 
+    // A container so the label can use cqw to measure the whole bar, see #fill-label strong.
     #progress {
         position: relative;
         background-color: #0b0b0b;
@@ -135,6 +136,7 @@
         padding: 0;
         overflow: hidden;
         border-radius: 6px;
+        container-type: inline-size;
     }
 
     // Both animations only use transforms, which browsers don't count as layout shift (animating width did, every frame).
@@ -162,13 +164,23 @@
         animation: fill-label-slide 4s ease-out;
     }
 
-    // Anchored by its left edge so the changing digits only grow the text rightwards rather than moving it.
+    // Sits just past the end of the fill, anchored by its left edge so the changing digits only grow the text rightwards rather than moving it.
+    // Once the empty part of the bar gets too narrow to fit it with $gap either side (as the fill grows, mostly on small screens), it flips to just inside the end of the fill.
+    // The flip is a step function: the clamp's middle term is the leftover space (empty part of the bar minus the label and a gap either side) scaled up
+    // so far that it always lands on one of the bounds: outside (+$gap) when there's room, inside (-100% - $gap) when there isn't.
+    // In translateX, % is the label's own width, and 100cqw is #progress's width.
+    // --percent is the Counter's own animated value, which runs on the same duration and easing as the fill, so it's where the fill is right now.
+    // Tabular digits keep the label from changing width as the digits change, it only widens (when the integer part gains a digit),
+    // so as the fill grows the leftover space only ever shrinks and the label flips once, rather than flickering back and forth near the threshold.
+    $gap: 14px;
     #progress #fill-label strong {
         line-height: 47px;
         position: absolute;
         left: 100%;
-        margin-left: 14px;
         white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        --empty-width: calc(100cqw * (1 - var(--percent)));
+        transform: translateX(clamp(calc(-100% - #{$gap}), calc((var(--empty-width) - #{2 * $gap} - 100%) * 10000), #{$gap}));
     }
 
     #progress-paragraph {
