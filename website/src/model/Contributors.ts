@@ -70,6 +70,7 @@ export class Contributors {
     public static RGNK = new Contributor('RGNK');
     public static Retrorulz = new Contributor('Retrorulz');
     public static FigureFarter = new Contributor('FigureFarter');
+    public static TightTeddy = new Contributor('Tight Teddy');
 }
 
 export const ContributorCount = Object.values(Contributors).length;

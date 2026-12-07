@@ -4817,7 +4817,7 @@ export const Titles: Title[] = [
     new Game(`Simple 2000 Ultimate Series Vol. 21: Kenka Joutou! Yankee Banchou / Street Boyz`, `streetboyz`, 1, Contributors._00TECDEC),
     new Game(`Street Cricket Champions`, `streetcricketchampions`, 1, Contributors.SqueezedDog),
     new Game(`Street Cricket Champions 2`, `streetcricketchampions2`, 1, Contributors.SqueezedDog),
-    new Game(`Street Dance`),
+    new Game(`Street Dance`, `streetdance`, 1, Contributors.TightTeddy),
     new Game(`Street Fighter III: 3rd Strike – Fight for the Future`, g => [
         new Icon(g, 'System Direction', `sf3-systemdirection`, 1, Contributors.Cajas),
         new Icon(g, 'Akuma', `sf3-akuma`, 1, Contributors.Cajas),
