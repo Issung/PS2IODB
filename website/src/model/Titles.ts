@@ -5009,7 +5009,10 @@ export const Titles: Title[] = [
     new Game(`Superman: Shadow of Apokolips`, `supermanapokolips`, 1, Contributors.Cajas),
     new Game(`Surf's Up`, `surfsup`, 1, Contributors.SqueezedDog),
     new Game(`Surfing Air Show with RatBoy`),
-    new Game(`Surfing H3O`, `surfingh3o`, 2, [Contributors.Zeroman95, Contributors.TheZulaPatrolFan2005], 3),
+    new Game(`Surfing H3O / Surfroid: Densetsu no Surfer`, g => [
+        new Icon(g, `Surfing H3O (Worldwide)`, `surfingh3o`, 2, [Contributors.Zeroman95, Contributors.TheZulaPatrolFan2005], 3),
+        new Icon(g, `Surfroid: Densetsu no Surfer (Japan)`)
+    ]),
     new Game(`Surveillance Kanshisha`, `surveillance`, 1, Contributors.Cajas),
     new Game(`The Survival Game`),
     new Game(`The Survival Game 2`),
